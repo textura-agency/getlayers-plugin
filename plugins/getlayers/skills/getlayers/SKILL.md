@@ -62,8 +62,19 @@ ambiguous.
   `fontId`. Hold the line: ONE palette per surface, ONE type system per site;
   high-contrast serif displays are headline-only. Never hand-pick raw hexes or
   guess a Google Fonts URL when a palette/font entry already carries it.
-- **Show preview links.** Every asset has a `getlayers.ai/?layer=<id>` link — share
-  them so the user can SEE options before choosing.
+- **Show previews.** Every asset has a `getlayers.ai/?layer=<id>` link AND a
+  `previewVideo` URL (a lightweight clip on the public bucket, or the video itself
+  for backgrounds) — share BOTH so the user can SEE options before choosing.
+- **Gather the brief before building.** For a website, a browse, and ESPECIALLY a
+  3D scene, first ask for as much detail as you can — purpose, audience, mood,
+  references. For a scene, explicitly ask for **picture/video references**; they beat
+  adjectives. If the user gives little or skips, don't guess — drive a short interview
+  off the five axes (dimensionality, mood, tone, motionEnergy, density) until you can
+  choose real assets deliberately.
+- **Anything can be a reference.** If the user names a GetLayers asset — "use
+  <template/section/scene> like X" — pull it with `getlayers_source` (or its card),
+  study its composition / technique / CONFIG, and apply that to what you build. This
+  works across types: a template as a reference for a section, a scene for a mood, etc.
 - **Keep state.** Read `getlayers.json` before each section, write it after, so a
   long build doesn't drift from what was chosen.
 
