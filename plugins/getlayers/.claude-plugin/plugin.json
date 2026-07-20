@@ -1,0 +1,15 @@
+{
+  "name": "getlayers",
+  "displayName": "GetLayers",
+  "description": "Build design-led websites, custom 3D scenes, video backgrounds, and motion with the GetLayers library. Registers the remote GetLayers MCP and drives its correct build flow.",
+  "version": "0.1.0",
+  "author": { "name": "GetLayers", "url": "https://getlayers.ai" },
+  "homepage": "https://getlayers.ai",
+  "keywords": ["3d", "design", "animation", "landing-page", "webgl", "getlayers"],
+  "mcpServers": {
+    "getlayers": {
+      "type": "http",
+      "url": "https://mcp.getlayers.ai/mcp"
+    }
+  }
+}
