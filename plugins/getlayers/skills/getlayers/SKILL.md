@@ -44,10 +44,14 @@ ambiguous.
   NEVER a generic centered stack (the single most common failure). Extending a
   template? Its sections come with a `composition` and `recomposeOptions` — offer to
   swap a section's layout for another of the same role while keeping Style + content.
-- **Establish the environment before materializing.** Recommend the starter
-  (installed from GitHub: `npx degit textura-agency/next16-claude-starter my-site`),
-  but if they're in their own project, read its conventions and adapt our source
-  (it's portable single-HTML) to their stack.
+- **Establish the environment before materializing.** Recommend the starter, set up
+  as a FRESH project: clone `https://github.com/textura-agency/next16-claude-starter`,
+  remove its git connection and init a new one (`git clone <repo> my-site && rm -rf
+  my-site/.git && git -C my-site init`). Read its obsidian/ vault first (single source
+  of truth — README is the map; hard rules in obsidian/workflows/ai-agent-guide.md).
+  Default install: `yarn install` (Node 22.13+), copy `.env.example` to `.env`, then
+  `yarn dev`. If they're in their own project instead, read its conventions and adapt
+  our source (it's portable single-HTML) to their stack.
 - **Commit ONE Style, early.** Pass its `styleId` to every `getlayers_materialize`
   call so scenes come back pre-tinted. Everything inherits it — that shared Style
   is what makes a page cohere.
