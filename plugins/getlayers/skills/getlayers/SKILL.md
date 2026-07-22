@@ -66,9 +66,13 @@ ambiguous.
   `fontId`. Hold the line: ONE palette per surface, ONE type system per site;
   high-contrast serif displays are headline-only. Never hand-pick raw hexes or
   guess a Google Fonts URL when a palette/font entry already carries it.
-- **Show previews.** Every asset has a `getlayers.ai/?layer=<id>` link AND a
-  `previewVideo` URL (a lightweight clip on the public bucket, or the video itself
-  for backgrounds) — share BOTH so the user can SEE options before choosing.
+- **Show previews via the site.** Every card carries a `preview` link
+  (`getlayers.ai/?layer=<id>`) — share it so the user watches the asset ON the site.
+  Do NOT hand out or embed the watermarked public media; the site link is the preview.
+- **Backgrounds ship at full quality.** `getlayers_materialize` on a background returns
+  `download.video` (4K) + `download.poster` (2K) as short-lived signed links — DOWNLOAD
+  them and save into the project (e.g. `public/`), then wire a full-bleed muted looping
+  autoplay `<video>` with the poster. Never hotlink `storage.getlayers.ai` (watermarked).
 - **Gather the brief before building.** For a website, a browse, and ESPECIALLY a
   3D scene, first ask for as much detail as you can — purpose, audience, mood,
   references. For a scene, explicitly ask for **picture/video references**; they beat
@@ -89,9 +93,31 @@ ambiguous.
   scenes + the authoring guide. Build an ORIGINAL scene — inspired by, never copied.
 - **Existing project (modes 4 & 5):** READ their actual code, styles, and content
   FIRST. Propose specific decisions, then pull from the library. Do not build blind.
-- **Templates:** `materialize` returns a portable single-HTML master by default;
-  the full Next.js tree is also available via the `build` field + `getlayers_source`.
+- **Templates: what `materialize` returns depends on the TARGET you pass.**
+  - `target: 'starter' | 'next'` on a Next template → **the real Next tree**, not HTML.
+    `build.manifest` explains the page, `build.editPoints` are the files to edit, and
+    `getlayers_source(id, file)` pulls them. Pull only what you edit, never the whole
+    tree. Handing a Next user the portable HTML makes them translate React back into
+    React — so we don't.
+  - `target: 'react' | 'other'`, or ANY target on a non-Next template (vite/static) →
+    the **portable single-HTML master**, to translate into their stack.
+  So establish the target BEFORE you materialize; it changes the deliverable.
   Re-skin by editing the token file + scene tint; preserve motion and composition.
+- **Every build gets the reveal choreography by default.** `getlayers_start` returns
+  `revealChoreography` — the house rules for loader → gate → staggered content →
+  scene reveal, harvested from the real templates. Follow it unless the user asks to
+  simplify. The short version: an immersive loader; content gated until it completes;
+  text/images/scroll revealing in sequence, not just appearing; a 3D scene entering
+  with a real entrance. Loader Sections (`role: "loader"`) are browsable and swappable
+  like any other Section.
+- **A template's heavy media is referenced, not embedded.** Video, 3D models and
+  large textures live at `https://storage.getlayers.ai/templates/<id>/…` and appear
+  in the portable as ordinary URLs (small assets are still inlined). **DOWNLOAD those
+  files into the user's project** — e.g. `public/` — and repoint the markup at the
+  local copies. Do not ship a production site that hotlinks our bucket. If the user
+  wants the maximum-quality master of a video that is also a catalog Background,
+  `materialize` that Background: the public copy is a downscaled template-grade
+  encode, and the un-watermarked 4K master only comes through the signed download.
 
 ## The shape of a good session
 
