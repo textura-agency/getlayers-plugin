@@ -123,7 +123,9 @@ ambiguous.
   its top-level name (the GetLayers plugin names it `"<Template> · design"`), its direct
   child frames top to bottom with width + height, and a screenshot. Pass the name and
   blocks to `getlayers_figma_match`. `match.confident: false` → show the preview link and
-  confirm; `match: null` → ask which template it began as, or build it fresh. Then
+  confirm; `match.figmaData: false` → it IS that template, but there are no blocks to
+  pair: materialize it and diff the frame against the preview by eye; `match: null` →
+  ask which template it began as, or build it fresh. Then
   `getlayers_materialize` the template — that is the base, never the screenshot. Pair
   blocks with code sections via `blockMap` (by order, or partial — confirm each pair by
   reading the content against the section `label`), DIFF against the original, and
