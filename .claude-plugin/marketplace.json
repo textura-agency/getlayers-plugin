@@ -6,7 +6,6 @@
     {
       "name": "getlayers",
       "source": "./plugins/getlayers",
-      "displayName": "GetLayers",
       "description": "Registers the remote GetLayers MCP (mcp.getlayers.ai) and installs the skill that drives its build flow.",
       "category": "design",
       "keywords": ["3d", "design", "animation", "landing-page", "webgl", "getlayers"]
