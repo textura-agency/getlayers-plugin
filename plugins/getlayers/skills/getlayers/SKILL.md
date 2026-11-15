@@ -12,15 +12,15 @@ prevents: jumping straight to writing generic code, skipping the library.
 ## Step 0 — ALWAYS call `getlayers_start` first
 
 Before you discuss layouts, pick assets, or write a line of UI, call
-`getlayers_start`. It returns the eight things GetLayers can do plus the guide,
+`getlayers_start`. It returns the nine things GetLayers can do plus the guide,
 vocabulary, and environment info. Do this even if the user's request seems obvious.
 
-Then present those eight capabilities to the user **in your own words**, as "here's
+Then present those nine capabilities to the user **in your own words**, as "here's
 what I can build for you" — NOT as a list of tool names. Read their request, pick
 the matching mode, and follow that mode's `flow`. Ask which mode only if genuinely
 ambiguous.
 
-## The eight modes (route to one)
+## The nine modes (route to one)
 
 1. **Build a website from scratch** — offer THREE ways in: (a) search & pick a
    template, (b) name a template to extend, (c) build unique. Extending a template:
@@ -38,6 +38,57 @@ ambiguous.
    Figma MCP → `getlayers_figma_match` → materialize that template → port only their edits.
 8. **Make an effect with the AI design tools** — `getlayers_tools` → pick a preset →
    `getlayers_tool_look` (with `changes`) → follow the returned prompt verbatim.
+9. **Generate images, video and 3D models with AI** — in this order:
+   `getlayers_generation_models` (pictures, clips and `models3d`) → tell the user the model,
+   the settings and the cost, and get a yes (it spends their credits) →
+   `getlayers_generation_upload` only for a file of theirs (PUT the bytes, keep the `key`) →
+   `getlayers_generate` (pictures, clips) or `getlayers_generate_model` (3D: text → 3D, or
+   image → 3D from `imageKeys` / `fromImageRuns`, with `expectedCredits` = the agreed cost),
+   each with a new `requestKey` (on a failure or timeout retry with the SAME key) → poll
+   `getlayers_generation_status` / `getlayers_model_status` after `pollAfterSeconds` until
+   done → show the user the result (the picture, the poster, the model's `thumbnailUrl`) and
+   download each `url` at once (links expire). To stop pictures or clips that have not
+   started: `getlayers_generation_cancel` (a 3D model can't be cancelled).
+   Generation rules: quote and confirm before ANY spend (a 3D model: `dryRun: true` first,
+   then `expectedCredits`), and before a batch or a clip over 5 s make one cheap test first.
+   Ask at most one question per turn; when the user names no model, pick the cheapest
+   `creditsAtDefaults` that fits. Never invent ids or model names — only what the tools
+   returned. Image → video prompts describe the MOTION, not the picture again. Poll with
+   `waitSeconds: 30–45` instead of calling again and again. Deliver `preview` + `summary`
+   (not raw JSON or ids), in the user's language. Not enough credits: tell them the balance
+   and the top-up link the tool gives; never buy anything for them.
+   **3D models:** read `references/3d-models.md` first (not installed beside this file? it is at
+   https://storage.getlayers.ai/skill/getlayers/references/3d-models.md). The workflow is
+   **generate → (texture) → (remesh) → deliver**, each step a new version of the same model:
+   `getlayers_generate_model` (ask for photos first — ideally 3 views: front / side / back, up to 4;
+   image → 3D gives far better geometry and texture than text → 3D, which is the fallback) →
+   `getlayers_texture_model` when it is bare or they want a new look (a description, OR 1 style
+   picture, OR 2–4 views of the object, front first) → `getlayers_remesh_model` when it must be
+   lighter or cleaner (3000 / 10000 / 30000 / 100000 faces, quads or triangles) → deliver. A model
+   they already have (made earlier, uploaded in the Studio): `getlayers_my_models` lists it and its
+   `versionId`s, and fetches any version as a file. Every paid step is quoted with `dryRun: true`,
+   confirmed with them, then started with `expectedCredits` and a NEW `requestKey`, and polled with
+   `getlayers_model_status` (`waitSeconds: 45`) until done. Ask where the model is going (their
+   website, a GetLayers scene, or a download) and fetch the matching copy: for a website
+   `delivery: { quality: "1k" }` (compressed GLB, loaded with GLTFLoader + DRACOLoader); for a
+   scene or a download, the master `model.url`.
+   **Upscale a picture or a clip** (a low-res photo for a retina hero, a clip to 4K):
+   `getlayers_generation_models({ media: "upscale" })` → pick an upscaler and settings
+   (pictures 2× / 4×; clips up to 4K, optional interpolation) → the source is a Studio result
+   (`generationId`, e.g. a `getlayers_generate` run) or their file (`getlayers_generation_upload` with `purpose: "upscale"`
+   → `uploadKey`; clips up to 200 MB — over 90 MB it answers `parts` and a `script` to run) → `getlayers_upscale({ …, dryRun: true })` (the price depends on the file's
+   size) → tell them the credits and get a yes → `getlayers_upscale` again with the returned
+   `generationId`, `expectedCredits` and a NEW `requestKey` → `getlayers_generation_status`
+   (`waitSeconds`) until done → download the `url`.
+   **Remove the background** (a product shot or a portrait cut out for a hero, a logo on white):
+   `getlayers_generation_models({ media: "remove_background" })` → the model, its settings and the
+   colours → pictures only, 1–10 a call; each source is a Studio picture (`generationId`) or their file
+   (`getlayers_generation_upload` → `uploadKey`) → `getlayers_remove_background({ sources, background,
+   dryRun: true })` — `background` is `"transparent"` (default, real alpha), a preset colour
+   (`"white"`, `"black"`, …) or `"#rrggbb"`, baked into the PNG → tell them the total credits and get a
+   yes → call again with the returned `sources`, the same `background`, `expectedCredits` (the total)
+   and a NEW `requestKey` →
+   `getlayers_generation_status({ media: "image", ids })` until done → download each PNG.
 
 ## Non-negotiables (this is where agents go wrong)
 
