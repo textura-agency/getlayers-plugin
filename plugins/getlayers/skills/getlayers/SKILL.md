@@ -15,9 +15,10 @@ Before you discuss layouts, pick assets, or write a line of UI, call
 `getlayers_start`. It returns the nine things GetLayers can do plus the guide,
 vocabulary, and environment info. Do this even if the user's request seems obvious.
 
-Then read the request and route it to one mode.
+Then read the request. There are two openings, and the first always wins.
 
-**The mood fast path — check it first.** If the brief already names a SUBJECT (what
+**The mood fast path — check it first. It is the ONE exception to presenting the
+nine modes, whatever any other text says about presenting them.** If the brief already names a SUBJECT (what
 the site is for) and a FEELING (how it should feel) — even two sentences, e.g. "Build
 a site for ORBITA, a chrome outerwear label. Make it feel like a late-night fashion
 film: cold, cinematic, a little dangerous." — do NOT present the nine modes and do NOT
@@ -37,7 +38,7 @@ described by the feeling it gives. The user's adjectives are the query — pass 
 through untouched to `getlayers_plan`, `getlayers_search` and
 `getlayers_compositions({ role, query })`.
 
-Without a fast-path brief: present the nine capabilities **in your own words**, as
+Every other request (no fast-path brief): present the nine capabilities **in your own words**, as
 "here's what I can build for you" — NOT as a list of tool names — pick the matching
 mode and follow its `flow`. Ask which mode only if genuinely ambiguous.
 
@@ -53,6 +54,20 @@ the critic looks at the composed page before motion, and again after it.
 2. **Production — `creative-production-studio`.** The plan's `assetsToGenerate` shot
    list: stills, clips, a 3D model. For a product or a brand it is proposed in the
    direction statement, not after the build. Quoted and confirmed before any spend.
+   Before any prompt it writes a SHOT PLAN from the plan's `frames` rows (one row
+   per picture: `distance`, `angle`, `setting`, `light`, `inFrame`, `state`) and its
+   `assetsToGenerate.variety` rules: each
+   shot differs in distance, angle, setting or surface, light, subject and state; no
+   two share distance, angle and setting; the product is the hero of at most about a
+   third of the frames; at least one frame has no product; every picture is used
+   once. The reference still carries identity only — every prompt names its own
+   setting, angle and light — and one grade runs across the set. Each shot is framed
+   for its slot: read the chosen skeleton's media slot (`mediaSlot` on a plan
+   candidate is a hint; the full slot is in the composition record), pick the model
+   ratio closest to it (clip models make 16:9 or 9:16), compose for the crop and say so in the
+   prompt; the first still of a slot is placed in the layout and looked at before a
+   clip is made from it. After three stills, lay them side by side and check they
+   are three different pictures before spending on the rest.
 3. **Motion — `website-motion-developer`.** After the layout stands: build the plan's
    `motion` list, with reduced motion for each item. It follows the brief's energy — a
    calm brief gets soft reveals, at most one pin, no page wipe and a quiet loader or
@@ -69,10 +84,21 @@ the critic looks at the composed page before motion, and again after it.
    agreed; after the fixes each is scored resolved / partial / open, with no new
    hunt. Run it in a fresh subagent where there is one, given only the pictures,
    `getlayers.json` and the Style contract. It never changes a Style token.
+   A seventh check is the pictures as a set: one picture repeated, near-duplicate
+   frames, a picture used twice.
+   **The second run must see the page a person sees**: a normal browser user agent,
+   motion on, clips playing, scrolled through with frames mid-scroll and inside
+   pinned sections, plus the rest form. A headless browser is often served a robot
+   form (every reveal finished, no clips, no loader) — the starter does this for
+   `HeadlessChrome`. The second run also checks hover, focus and form states.
    On the starter it reads `package.json` first and uses the project's own checks,
-   the ones that exist: `qa:shot` for the pictures, `verify`, `qa:layout`,
-   `qa:motion`, `qa:axe`, and `qa:resize` when there is a scene; `getlayers_check`
-   either way, for drift from the Style.
+   the ones that exist: `verify`, `qa:axe`, `qa:motion`, and `qa:resize` when there
+   is a scene are in a fresh clone; `qa:shot` and `qa:layout` are not, so use them
+   when present and otherwise take the pictures with the client's own browser and
+   measure overflow by script (`document.documentElement.scrollWidth >
+   document.documentElement.clientWidth` at 390 and 1440). Ignore `verify` WARNs in
+   files the build did not touch. `getlayers_check` either way, for drift from the
+   Style.
 
 ## The nine modes (route to one)
 
@@ -95,20 +121,23 @@ the critic looks at the composed page before motion, and again after it.
 8. **Make an effect with the AI design tools** — `getlayers_tools` → pick a preset →
    `getlayers_tool_look` (with `changes`) → follow the returned prompt verbatim.
 9. **Generate images, video and 3D models with AI** — in this order:
-   `getlayers_generation_models` (pictures, clips and `models3d`) → tell the user the model,
+   `getlayers_generation_models` (pictures, clips and `models3d`) → `getlayers_generate` with
+   `dryRun: true` and the real settings, references and frames (the list prices defaults only;
+   the dry run answers what the run will hold and starts nothing) → tell the user the model,
    the settings and the cost, and get a yes (it spends their credits) →
    `getlayers_generation_upload` only for a file of theirs (PUT the bytes, keep the `key`; a
    finished picture goes in by its generation id instead: a clip's `frames[].fromImageRun` or
    `references.imageRuns`, a picture's `referenceRuns`) →
    `getlayers_generate` (pictures, clips) or `getlayers_generate_model` (3D: text → 3D, or
-   image → 3D from `imageKeys` / `fromImageRuns`, with `expectedCredits` = the agreed cost),
-   each with a new `requestKey` (on a failure or timeout retry with the SAME key) → poll
+   image → 3D from `imageKeys` / `fromImageRuns`), each with `expectedCredits` = the agreed cost
+   (if it now costs more, nothing starts) and a new `requestKey` (on a failure or timeout retry with the SAME key) → poll
    `getlayers_generation_status` / `getlayers_model_status` after `pollAfterSeconds` until
    done → show the user the result (the picture, the poster, the model's `thumbnailUrl`) and
    download each `url` at once (links expire). To stop pictures or clips that have not
    started: `getlayers_generation_cancel` (a 3D model can't be cancelled).
-   Generation rules: quote and confirm before ANY spend (a 3D model: `dryRun: true` first,
-   then `expectedCredits`), and before a batch or a clip over 5 s make one cheap test first.
+   Generation rules: quote and confirm before ANY spend (`dryRun: true` first, then
+   `expectedCredits`, for pictures, clips and 3D alike), and before a batch or a clip over 5 s
+   make one cheap test first.
    Ask at most one question per turn; when the user names no model, pick the cheapest
    `creditsAtDefaults` that fits. Never invent ids or model names — only what the tools
    returned. Image → video prompts describe the MOTION, not the picture again. Poll with
@@ -166,8 +195,9 @@ the critic looks at the composed page before motion, and again after it.
   remove its git connection and init a new one (`git clone <repo> my-site && rm -rf
   my-site/.git && git -C my-site init`). Read its obsidian/ vault first (single source
   of truth — README is the map; hard rules in obsidian/workflows/ai-agent-guide.md).
-  Default install: `yarn install` (Node 22.13+), copy `.env.example` to `.env`, then
-  `yarn dev`. If they're in their own project instead, read its conventions and adapt
+  Default install: `yarn install` (Node 20.19 or newer — the starter's `engines`;
+  its README recommends 22.13+ or 24 LTS and its `.nvmrc` pins 24), copy
+  `.env.example` to `.env`, then `yarn dev`. If they're in their own project instead, read its conventions and adapt
   our source (it's portable single-HTML) to their stack.
 - **Commit ONE Style, early.** Pass its `styleId` to every `getlayers_materialize`
   call so scenes come back pre-tinted. Everything inherits it — that shared Style
@@ -217,7 +247,13 @@ the critic looks at the composed page before motion, and again after it.
   software or portfolio site visuals are offered in one line, not pushed.
 - **Generation always needs a yes on cost.** Nothing above waives it. Prices come only
   from `getlayers_generation_models`; quote the models and the total against the
-  balance, get an explicit yes, then generate. On a no, follow the plan's
+  balance, get an explicit yes, then generate. That list prices each model at its
+  defaults — a higher quality and a reference image raise the price — so quote each
+  KIND of run with `getlayers_generate` `dryRun: true` at its real settings and with
+  its reference or frame attached, add it up, tell the user, and start each run with
+  `expectedCredits`. A by-id reference is checked only when the run starts; a
+  reference clip is quoted at the model's longest length. The agreed total is a
+  ceiling: never let the spend pass it. On a no, follow the plan's
   `assetsToGenerate.ifNoGeneration`, starting with their own photos: then library
   Gradients / Backgrounds / Scenes for atmosphere and type-led skeletons where a
   picture was planned. A product stage with no product picture is swapped for another
@@ -233,13 +269,20 @@ the critic looks at the composed page before motion, and again after it.
   study its composition / technique / CONFIG, and apply that to what you build. This
   works across types: a template as a reference for a section, a scene for a mood, etc.
 - **Keep state.** Read `getlayers.json` before each section, write it after, so a
-  long build doesn't drift from what was chosen.
+  long build doesn't drift from what was chosen. Besides the Style it records the
+  composition chosen for each section (`placed[].compositionId`), every generated
+  asset (`media[]`: `generationId`, `kind`, `credits`, `file`, `usedIn`, `from`), the
+  memory line (`direction.memoryLine`) and each critic run (`critic[]`) — the critic
+  works from this file; `getlayers_state_schema` has the fields.
 - **The refuse list.** The plan returns `refuse`. Unless the chosen skeleton's slots
   or the Style's contract ask for it by name, do not build: a small tracked label
   above a heading; 01 / 02 / 03 on things that are not steps; three or more equal
   cards of icon + title + sentence; gradient-filled text; a glow or a blur no slot
   calls for; emoji or arrows standing in for icons; one word of a headline in another
-  colour or in italic.
+  colour or in italic. A skeleton's own label is allowed ONCE, where its record draws
+  it, not repeated on every section. A skeleton's decorative ghost text (a giant
+  near-transparent wordmark) is decoration: mark it `aria-hidden`, or raise it to
+  readable contrast if it is the only wordmark.
 
 ## Mode-specific reminders
 
@@ -349,9 +392,10 @@ the critic looks at the composed page before motion, and again after it.
 A site brief with a subject and a feeling: call start → `getlayers_plan` with their
 words → state the direction in one paragraph → establish environment → commit the
 Style, write getlayers.json → compose section by section from compositions → quote
-and confirm the generated media, then produce it → the design critic (look at 390
-and 1440, agree the list, fix) → the motion pass → the design critic again (fix,
-score each fix, hand over).
+and confirm the generated media, then produce it from a varied shot plan framed for
+the slots → the design critic (look at 390 and 1440, agree the list, fix) → the
+motion pass → the design critic again, on the page as a person sees it (fix, score
+each fix, hand over). The nine modes are not presented on this path.
 
 Anything else: call start → present the nine modes → route → ask only for what is
 missing → follow the mode's flow.

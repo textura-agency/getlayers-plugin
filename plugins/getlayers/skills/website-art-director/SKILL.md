@@ -23,7 +23,7 @@ Decide the fonts, the colours and the layout BEFORE any code. This stage writes 
    - **Colours**: ground, ink and ONE accent, as hexes from the Style or palette, and where the accent is allowed.
    - **Layout**: the sections in order, each as `role → composition id → what goes in its slots`, marking the ones that need a photo, a clip or a 3D model.
    - **The memory line**, one sentence: what a visitor will remember from the first screen, and the usual page for this kind of brand that this one is not. A mood ("dark, premium") is not an answer; name the thing they will see. The website-design-critic stage tests the built page against this sentence.
-7. **Ask once: "Build this?"** One confirmation, no questionnaire. A change request edits the brief; it does not restart the stage. On a yes, write the Style and the compositions to `getlayers.json`.
+7. **Ask once: "Build this?"** One confirmation, no questionnaire. A change request edits the brief; it does not restart the stage. On a yes, write the Style, the composition chosen for each section (`placed[].compositionId`) and the memory line (`direction.memoryLine`) to `getlayers.json`.
 
 ## Do not
 
