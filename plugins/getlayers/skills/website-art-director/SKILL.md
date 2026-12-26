@@ -18,10 +18,11 @@ Decide the fonts, the colours and the layout BEFORE any code. This stage writes 
 3. **Commit ONE Style.** Pick the Style that fits and say why in one line, with its preview link. Its `styleId` goes into every later `getlayers_materialize` call. If the brand needs another colour or typeface, take it from `getlayers_palettes` / `getlayers_fonts`: one palette, one type system, no hand-picked hexes and no guessed font URLs.
 4. **Pick one composition per section.** List the sections the page needs by role (hero, …, footer). For each, call `getlayers_compositions({ role, query })` with `query` = what that section has to do, and pick ONE skeleton. Neighbouring sections get different skeletons. Never a generic centred stack. A section the user named as a favourite: read it with `getlayers_source` and use its composition.
 5. **A template is a rhythm reference, not the base,** unless the user asks to start from one. Compose the page from compositions; borrow a template's section order and pacing only.
-6. **State the brief**, in three short blocks:
+6. **State the brief**, in three short blocks and one closing sentence:
    - **Type**: the display face and the text face, where each is used, and one rule that makes the type recognisable.
    - **Colours**: ground, ink and ONE accent, as hexes from the Style or palette, and where the accent is allowed.
    - **Layout**: the sections in order, each as `role → composition id → what goes in its slots`, marking the ones that need a photo, a clip or a 3D model.
+   - **The memory line**, one sentence: what a visitor will remember from the first screen, and the usual page for this kind of brand that this one is not. A mood ("dark, premium") is not an answer; name the thing they will see. The website-design-critic stage tests the built page against this sentence.
 7. **Ask once: "Build this?"** One confirmation, no questionnaire. A change request edits the brief; it does not restart the stage. On a yes, write the Style and the compositions to `getlayers.json`.
 
 ## Do not
@@ -29,3 +30,4 @@ Decide the fonts, the colours and the layout BEFORE any code. This stage writes 
 - Write code, or materialize a whole template, in this stage.
 - Ask more than one question in a turn.
 - Generate media here. The sections marked as needing media go to the creative-production-studio stage, and motion is the website-motion-developer stage, after the layout is built.
+- Review the built page here. That is the website-design-critic stage, after the page is composed and again after the motion pass.

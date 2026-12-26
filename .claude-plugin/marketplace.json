@@ -7,7 +7,7 @@
       "name": "getlayers",
       "source": "./plugins/getlayers",
       "displayName": "GetLayers",
-      "description": "Registers the remote GetLayers MCP (mcp.getlayers.ai) and installs the skills that drive its build flow: the main one and three build stages (art direction, media production, motion).",
+      "description": "Registers the remote GetLayers MCP (mcp.getlayers.ai) and installs the skills that drive its build flow: the main one and four build stages (art direction, media production, motion, design critic).",
       "category": "design",
       "keywords": ["3d", "design", "animation", "landing-page", "webgl", "getlayers"]
     }

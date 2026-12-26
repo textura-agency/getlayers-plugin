@@ -26,6 +26,7 @@ plugins/getlayers/
 ├── skills/website-art-director/    stage 1: direction, Style, page (generated)
 ├── skills/creative-production-studio/  stage 2: the pictures, clips and 3D (generated)
 ├── skills/website-motion-developer/    stage 3: the motion pass (generated)
+├── skills/website-design-critic/       stage 4: review of the built page (generated)
 └── README.md
 ```
 

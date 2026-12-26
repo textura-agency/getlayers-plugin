@@ -24,7 +24,9 @@ film: cold, cinematic, a little dangerous." — do NOT present the nine modes an
 interview. Call `getlayers_plan({ subject, feeling, pitch })` with the user's own
 words, not your paraphrase. State the direction back in ONE short paragraph: the
 Style, the type, the colours, the section list with the skeleton chosen for each, what
-will be generated, and that its cost is quoted before any spend. For a product or a
+will be generated, and that its cost is quoted before any spend. Close it with one
+sentence, the memory line: what a visitor will remember from the first screen, and the
+usual page for this kind of brand that this one is not. For a product or a
 brand, the same message proposes the visuals and asks the cost question (see the
 non-negotiables). Then proceed unless
 they object — do not wait for an answer. One checkpoint, not a questionnaire. The only
@@ -39,10 +41,11 @@ Without a fast-path brief: present the nine capabilities **in your own words**, 
 "here's what I can build for you" — NOT as a list of tool names — pick the matching
 mode and follow its `flow`. Ask which mode only if genuinely ambiguous.
 
-## The three stages of a site build
+## The four stages of a site build
 
-A site is built in three stages, in this order. Each has its own skill (and MCP
-prompt of the same name) — use it for its stage when the client offers it:
+A site is built in four stages. Each has its own skill (and MCP prompt of the same
+name) — use it for its stage when the client offers it. The order is 1, 2, 4, 3, 4:
+the critic looks at the composed page before motion, and again after it.
 
 1. **Art direction — `website-art-director`.** `getlayers_plan` → the Style, type and
    colours → a skeleton per section from `getlayers_compositions` → the direction
@@ -55,6 +58,21 @@ prompt of the same name) — use it for its stage when the client offers it:
    calm brief gets soft reveals, at most one pin, no page wipe and a quiet loader or
    none; the full kit (pinned tracks, a 3D stage, the wipe) is for lively briefs. Do
    not add everything the choreography guide describes.
+4. **The look — `website-design-critic`.** A separate pass on the built page, once
+   after it is composed and again after motion. Pictures at 390 and 1440 wide (a
+   client that cannot render says so and labels the review "unseen"); write down what
+   you see BEFORE re-reading the direction; then check, in order, the first screen
+   against the memory line, each section against its skeleton, the Style contract,
+   the plan's `refuse` list, the type with the copy in, and the structure with the
+   copy stripped. It returns one word — ship, fix or rebuild — at most eight fixes,
+   most damaging first, and one "keep" line. Nothing changes until the list is
+   agreed; after the fixes each is scored resolved / partial / open, with no new
+   hunt. Run it in a fresh subagent where there is one, given only the pictures,
+   `getlayers.json` and the Style contract. It never changes a Style token.
+   On the starter it reads `package.json` first and uses the project's own checks,
+   the ones that exist: `qa:shot` for the pictures, `verify`, `qa:layout`,
+   `qa:motion`, `qa:axe`, and `qa:resize` when there is a scene; `getlayers_check`
+   either way, for drift from the Style.
 
 ## The nine modes (route to one)
 
@@ -216,6 +234,12 @@ prompt of the same name) — use it for its stage when the client offers it:
   works across types: a template as a reference for a section, a scene for a mood, etc.
 - **Keep state.** Read `getlayers.json` before each section, write it after, so a
   long build doesn't drift from what was chosen.
+- **The refuse list.** The plan returns `refuse`. Unless the chosen skeleton's slots
+  or the Style's contract ask for it by name, do not build: a small tracked label
+  above a heading; 01 / 02 / 03 on things that are not steps; three or more equal
+  cards of icon + title + sentence; gradient-filled text; a glow or a blur no slot
+  calls for; emoji or arrows standing in for icons; one word of a headline in another
+  colour or in italic.
 
 ## Mode-specific reminders
 
@@ -325,10 +349,12 @@ prompt of the same name) — use it for its stage when the client offers it:
 A site brief with a subject and a feeling: call start → `getlayers_plan` with their
 words → state the direction in one paragraph → establish environment → commit the
 Style, write getlayers.json → compose section by section from compositions → quote
-and confirm the generated media, then produce it → the motion pass → verify.
+and confirm the generated media, then produce it → the design critic (look at 390
+and 1440, agree the list, fix) → the motion pass → the design critic again (fix,
+score each fix, hand over).
 
 Anything else: call start → present the nine modes → route → ask only for what is
 missing → follow the mode's flow.
 
 Never skip start; never skip compositions; never fall back to generic; never spend
-credits without a yes.
+credits without a yes; never hand over a page nobody looked at.
