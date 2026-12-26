@@ -23,6 +23,9 @@ GetLayers login (a paid GetLayers plan is required). Then:
 plugins/getlayers/
 ├── .claude-plugin/plugin.json      manifest (registers the remote MCP)
 ├── skills/getlayers/SKILL.md       the build-flow skill (generated)
+├── skills/website-art-director/    stage 1: direction, Style, page (generated)
+├── skills/creative-production-studio/  stage 2: the pictures, clips and 3D (generated)
+├── skills/website-motion-developer/    stage 3: the motion pass (generated)
 └── README.md
 ```
 

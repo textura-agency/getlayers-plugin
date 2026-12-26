@@ -15,18 +15,56 @@ Before you discuss layouts, pick assets, or write a line of UI, call
 `getlayers_start`. It returns the nine things GetLayers can do plus the guide,
 vocabulary, and environment info. Do this even if the user's request seems obvious.
 
-Then present those nine capabilities to the user **in your own words**, as "here's
-what I can build for you" — NOT as a list of tool names. Read their request, pick
-the matching mode, and follow that mode's `flow`. Ask which mode only if genuinely
-ambiguous.
+Then read the request and route it to one mode.
+
+**The mood fast path — check it first.** If the brief already names a SUBJECT (what
+the site is for) and a FEELING (how it should feel) — even two sentences, e.g. "Build
+a site for ORBITA, a chrome outerwear label. Make it feel like a late-night fashion
+film: cold, cinematic, a little dangerous." — do NOT present the nine modes and do NOT
+interview. Call `getlayers_plan({ subject, feeling, pitch })` with the user's own
+words, not your paraphrase. State the direction back in ONE short paragraph: the
+Style, the type, the colours, the section list with the skeleton chosen for each, what
+will be generated, and that its cost is quoted before any spend. For a product or a
+brand, the same message proposes the visuals and asks the cost question (see the
+non-negotiables). Then proceed unless
+they object — do not wait for an answer. One checkpoint, not a questionnaire. The only
+explicit yes a build needs is the generation cost.
+
+Why this works: every Style, composition, scene and section in the library is
+described by the feeling it gives. The user's adjectives are the query — pass them
+through untouched to `getlayers_plan`, `getlayers_search` and
+`getlayers_compositions({ role, query })`.
+
+Without a fast-path brief: present the nine capabilities **in your own words**, as
+"here's what I can build for you" — NOT as a list of tool names — pick the matching
+mode and follow its `flow`. Ask which mode only if genuinely ambiguous.
+
+## The three stages of a site build
+
+A site is built in three stages, in this order. Each has its own skill (and MCP
+prompt of the same name) — use it for its stage when the client offers it:
+
+1. **Art direction — `website-art-director`.** `getlayers_plan` → the Style, type and
+   colours → a skeleton per section from `getlayers_compositions` → the direction
+   stated back to the user.
+2. **Production — `creative-production-studio`.** The plan's `assetsToGenerate` shot
+   list: stills, clips, a 3D model. For a product or a brand it is proposed in the
+   direction statement, not after the build. Quoted and confirmed before any spend.
+3. **Motion — `website-motion-developer`.** After the layout stands: build the plan's
+   `motion` list, with reduced motion for each item. It follows the brief's energy — a
+   calm brief gets soft reveals, at most one pin, no page wipe and a quiet loader or
+   none; the full kit (pinned tracks, a 3D stage, the wipe) is for lively briefs. Do
+   not add everything the choreography guide describes.
 
 ## The nine modes (route to one)
 
-1. **Build a website from scratch** — offer THREE ways in: (a) search & pick a
-   template, (b) name a template to extend, (c) build unique. Extending a template:
-   re-skin it AND offer to swap any section's composition (`recomposeOptions`).
-   Building unique: compose section by section from `getlayers_compositions`. Every
-   page is compositions + a Style + assets.
+1. **Build a website from scratch** — default to BUILD UNIQUE: compose section by
+   section from `getlayers_compositions`, one skeleton per role, drawn from different
+   origins. Every page is compositions + a Style + assets. The plan's `templates` are
+   rhythm references (section order, pacing) — do not materialize one to re-skin.
+   Take the template path only when the user asks for a template, names one or wants
+   to browse them; then re-skin it AND offer to swap any section's composition
+   (`recomposeOptions`).
 2. **Design a unique 3D scene** — use `getlayers_scene_lab`; synthesise a new scene
    from references, don't just pull one.
 3. **Browse & pull an asset** — `getlayers_search` / `getlayers_browse` → materialize.
@@ -41,7 +79,9 @@ ambiguous.
 9. **Generate images, video and 3D models with AI** — in this order:
    `getlayers_generation_models` (pictures, clips and `models3d`) → tell the user the model,
    the settings and the cost, and get a yes (it spends their credits) →
-   `getlayers_generation_upload` only for a file of theirs (PUT the bytes, keep the `key`) →
+   `getlayers_generation_upload` only for a file of theirs (PUT the bytes, keep the `key`; a
+   finished picture goes in by its generation id instead: a clip's `frames[].fromImageRun` or
+   `references.imageRuns`, a picture's `referenceRuns`) →
    `getlayers_generate` (pictures, clips) or `getlayers_generate_model` (3D: text → 3D, or
    image → 3D from `imageKeys` / `fromImageRuns`, with `expectedCredits` = the agreed cost),
    each with a new `requestKey` (on a failure or timeout retry with the SAME key) → poll
@@ -92,13 +132,15 @@ ambiguous.
 
 ## Non-negotiables (this is where agents go wrong)
 
-- **Never strict-filter.** Selection is not tag-matching. Use `getlayers_search`
-  with the user's own language, or `getlayers_explore` for the whole library, and
+- **Search by feeling; never strict-filter.** Selection is not tag-matching. Use
+  `getlayers_search` with the user's own words — feeling words rank ("cold,
+  cinematic, a little dangerous") — or `getlayers_explore` for the whole library, and
   JUDGE fit by reading descriptions and vibes. A "wrong tag" never rules an asset out.
 - **Compositions are the layout layer under everything — use them.** A page is
   compositions (skeletons) + a Style + assets. Building a section unique? Call
-  `getlayers_compositions` (by role), pick a skeleton, pour the Style + assets in —
-  NEVER a generic centered stack (the single most common failure). Extending a
+  `getlayers_compositions` (by role, with `query` = the feeling), pick a skeleton, pour
+  the Style + assets in — NEVER a generic centered stack (the single most common
+  failure). Extending a
   template? Its sections come with a `composition` and `recomposeOptions` — offer to
   swap a section's layout for another of the same role while keeping Style + content.
 - **Establish the environment before materializing.** Recommend the starter, set up
@@ -111,9 +153,20 @@ ambiguous.
   our source (it's portable single-HTML) to their stack.
 - **Commit ONE Style, early.** Pass its `styleId` to every `getlayers_materialize`
   call so scenes come back pre-tinted. Everything inherits it — that shared Style
-  is what makes a page cohere.
+  is what makes a page cohere. Choose it by reading: the plan returns 8 Style cards
+  and their order is only a word match, so read the descriptions, take the one that
+  feels like the brief (the first is just the default) and state the choice.
+  `getlayers_materialize({ id: <styleId> })` returns the tokens for any Style,
+  including one found with `getlayers_search`.
+- **Keep the Style's structure; the brand moves only three hues.** Type pairing,
+  scale, spacing, treatment and the Style's contract rules stay. The ground, ink and
+  accent may move to the brand's colours. A Style whose contract has no accent gets
+  none. A composition's slot note that names a type treatment or an accent yields to
+  the Style's contract.
 - **Tint scenes through CONFIG, never the shader.** `materialize` hands you a `tint`
-  map; apply it to the scene's CONFIG. Editing shader colour produces garbage.
+  map; apply it to the scene's CONFIG. Editing shader colour produces garbage. The
+  map is a starting point: keep the asset's own contract, give the accent a small
+  stop or none, and look at the result on a phone.
 - **Re-dress to match, don't clash.** Colour and type are portable, first-class
   supplies. To make a pulled scene/section fit the site — or shift a part to a new
   mood — call `getlayers_palettes` (colour ramps that resolve the four palette
@@ -130,12 +183,33 @@ ambiguous.
   `download.video` (4K) + `download.poster` (2K) as short-lived signed links — DOWNLOAD
   them and save into the project (e.g. `public/`), then wire a full-bleed muted looping
   autoplay `<video>` with the poster. Never hotlink `storage.getlayers.ai` (watermarked).
-- **Gather the brief before building.** For a website, a browse, and ESPECIALLY a
-  3D scene, first ask for as much detail as you can — purpose, audience, mood,
-  references. For a scene, explicitly ask for **picture/video references**; they beat
-  adjectives. If the user gives little or skips, don't guess — drive a short interview
-  off the five axes (dimensionality, mood, tone, motionEnergy, density) until you can
-  choose real assets deliberately.
+- **Interview only when the brief is missing something.** A website brief with a
+  subject and a feeling takes the mood fast path above — no questions. With no subject
+  or no feeling at all, ask for exactly what is missing in one or two questions; the
+  five axes (dimensionality, mood, tone, motionEnergy, density) are ranking hints, not
+  a questionnaire. A 3D scene (mode 2) is different: explicitly ask for
+  **picture/video references** first; they beat adjectives.
+- **For a product or a brand, push toward visuals — up front.** Strong product sites
+  show the product and the people who use it, so generating them is the recommended
+  path (`assetsToGenerate` carries `recommended: true` and a `why`; for an object
+  product: the product itself, people using it, a context / lifestyle still). In the
+  SAME message as the direction: the shot list, "do you have your own product
+  photos?" (theirs come first), and the cost question. Never build a placeholder site
+  first and offer generation afterwards. Start the layout while they answer. For a
+  software or portfolio site visuals are offered in one line, not pushed.
+- **Generation always needs a yes on cost.** Nothing above waives it. Prices come only
+  from `getlayers_generation_models`; quote the models and the total against the
+  balance, get an explicit yes, then generate. On a no, follow the plan's
+  `assetsToGenerate.ifNoGeneration`, starting with their own photos: then library
+  Gradients / Backgrounds / Scenes for atmosphere and type-led skeletons where a
+  picture was planned. A product stage with no product picture is swapped for another
+  skeleton, or the user is asked for a photo. A placeholder is labelled, temporary,
+  and listed in your final message if any remain — never shipped silently.
+- **A Gradient behind copy is not "delete the `ui-` elements".** The render loop
+  writes to `#ui-fps`. Follow the build guide's "A Gradient behind copy" recipe:
+  keep the canvas and the script up to `/* ====== UI ====== */`, remove the panel, its
+  script and the fps lines, size to the canvas instead of the window, and never copy
+  the file's `html, body { overflow: hidden }`.
 - **Anything can be a reference.** If the user names a GetLayers asset — "use
   <template/section/scene> like X" — pull it with `getlayers_source` (or its card),
   study its composition / technique / CONFIG, and apply that to what you build. This
@@ -185,7 +259,7 @@ ambiguous.
   blocks. Keep motion and 3D — Figma cannot show them, so their absence in the frame is
   not an edit. End with a per-section list of what you changed.
 - **AI design tools (mode 8):** for an EFFECT, not a page. `getlayers_tools` with no
-  args lists the twelve and what each `makes`; with `kind` + `query` it ranks that
+  args lists the live tools and what each `makes`; with `kind` + `query` it ranks that
   tool's presets. `getlayers_tool_look({ kind, preset })` returns the preset's `config`
   and its build `prompt`; call it again with `changes` that set only keys from that
   `config` (objects merge, values replace). Keys in `ignored` were NOT applied. Follow
@@ -248,8 +322,13 @@ ambiguous.
 
 ## The shape of a good session
 
-Call start → present the 8 modes → route → (for a build) soft interview → establish
-environment → search/explore/plan for options with preview links → user picks a
-Style + Template → consult compositions for any hand-built section → materialize with
-styleId → adapt to their stack → write getlayers.json. Never skip start; never skip
-compositions; never fall back to generic.
+A site brief with a subject and a feeling: call start → `getlayers_plan` with their
+words → state the direction in one paragraph → establish environment → commit the
+Style, write getlayers.json → compose section by section from compositions → quote
+and confirm the generated media, then produce it → the motion pass → verify.
+
+Anything else: call start → present the nine modes → route → ask only for what is
+missing → follow the mode's flow.
+
+Never skip start; never skip compositions; never fall back to generic; never spend
+credits without a yes.
